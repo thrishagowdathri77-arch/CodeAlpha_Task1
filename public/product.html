@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Details - ShopEasy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1>ShopEasy</h1><nav><a href="index.html">← Back to Store</a></nav></header>
+  <main><section id="detail"><p>Loading...</p></section></main>
+  <script>
+    const id = new URLSearchParams(location.search).get('id');
+    fetch('/api/products/' + id).then(r => r.ok ? r.json() : Promise.reject()).then(p => {
+      document.getElementById('detail').innerHTML = `
+        <div class="big">${p.image}</div>
+        <h2>${p.name}</h2>
+        <p>${p.description}</p>
+        <h3>₹${p.price}</h3>
+        <button class="btn" id="add">Add to Cart</button>`;
+      document.getElementById('add').onclick = () => {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const item = cart.find(c => c.id === p.id);
+        item ? item.qty++ : cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+        localStorage.setItem('cart', JSON.stringify(cart));
+        alert('Added to cart');
+      };
+    }).catch(() => document.getElementById('detail').innerHTML = '<p>Product not found.</p>');
+  </script>
+</body>
+</html>
